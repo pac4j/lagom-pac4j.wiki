@@ -10,4 +10,4 @@
 
 ---
 
-* [Under development](https://github.com/pac4j/lagom-pac4j/wiki/Under-development)
+* [Next version](https://github.com/pac4j/lagom-pac4j/wiki/Next-version)
