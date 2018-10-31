@@ -27,7 +27,9 @@ public class MyServiceImpl implements MyService, SecuredService {
 
 *In Scala:*
 ```scala
-// TODO
+class MyServiceImpl(override val securityConfig: Config) extends MyService with SecuredService {
+    // Implemantation service calls
+}
 ```
 
 ### Authentication by using default client
@@ -49,7 +51,14 @@ public class MyServiceImpl implements MyService, SecuredService {
 
 *In Scala:*
 ```scala
-// TODO
+class MyServiceImpl(override val securityConfig: Config) extends MyService with SecuredService {
+    ...
+    override def defaultAuthenticate: ServiceCall[NotUsed, String] = {
+        authenticate((profile: CommonProfile) => ServerServiceCall { 
+            request: NotUsed => Future.successful(profile.getId) 
+        })
+    }
+}
 ```
 
 ### Authentication by using custom client
@@ -71,7 +80,14 @@ public class MyServiceImpl implements MyService, SecuredService {
 
 *In Scala:*
 ```scala
-// TODO
+class MyServiceImpl(override val securityConfig: Config) extends MyService with SecuredService {
+    ...
+    override def namedAuthenticate: ServiceCall[NotUsed, String] = {
+        authenticate(CLIENT_NAME, (profile: CommonProfile) => ServerServiceCall { 
+            request: NotUsed => Future.successful(profile.getId) 
+        })
+    }
+}
 ```
 
 ### Authorization by using default client
@@ -91,7 +107,14 @@ public class MyServiceImpl implements MyService, SecuredService {
 
 *In Scala:*
 ```scala
-// TODO
+class MyServiceImpl(override val securityConfig: Config) extends MyService with SecuredService {
+    ...
+    override def defaultAuthorize: ServiceCall[NotUsed, String] = {
+        authorize(isAuthenticated[CommonProfile](), (profile: CommonProfile) => ServerServiceCall { 
+            request: NotUsed => Future.successful(profile.getId) 
+        })
+    }
+}
 ```
 
 ### Authorization by using custom client
@@ -102,7 +125,7 @@ public class MyServiceImpl implements MyService, SecuredService {
     ...
     @Override
     public ServiceCall<NotUsed, String> namedAuthorize() {
-        return authorize(CLIENT_NAME, authenticated(), profile ->
+        return authorize(CLIENT_NAME, isAuthenticated(), profile ->
                 request -> completedFuture(profile.getId())
         );
     }
@@ -112,7 +135,14 @@ public class MyServiceImpl implements MyService, SecuredService {
 
 *In Scala:*
 ```scala
-// TODO
+class MyServiceImpl(override val securityConfig: Config) extends MyService with SecuredService {
+    ...
+    override def namedAuthorize: ServiceCall[NotUsed, String] = {
+        authorize(HEADER_CLIENT, isAuthenticated[CommonProfile](), (profile: CommonProfile) => ServerServiceCall { 
+            request: NotUsed => Future.successful(profile.getId) 
+        })
+    }
+}
 ```
 
 ### Authorization by using custom client and named authorizer
@@ -134,5 +164,12 @@ public class MyServiceImpl implements MyService, SecuredService {
 
 *In Scala:*
 ```scala
-// TODO
+class MyServiceImpl(override val securityConfig: Config) extends MyService with SecuredService {
+    ...
+    override def namedAuthorize: ServiceCall[NotUsed, String] = {
+        authorize(CLIENT_NAME, AUTHORIZER_NAME, (profile: CommonProfile) => ServerServiceCall { 
+            request: NotUsed => Future.successful(profile.getId) 
+        })
+    }
+}
 ```
