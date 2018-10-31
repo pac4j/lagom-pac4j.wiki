@@ -37,7 +37,26 @@ public class SecurityModule extends AbstractModule {
 *In Scala:*
 
 ```scala
-class SecurityModule(environment: Environment, configuration: Configuration) extends AbstractModule {
-    // TODO
+trait SecurityModule {
+
+    lazy val client: HeaderClient = {
+        val headerClient = new HeaderClient(AUTHORIZATION_HEADER, new Authenticator[Credentials]() {
+            override def validate(credentials: Credentials, webContext: WebContext): Unit = {
+                val profile = new CommonProfile()
+                profile.setId(credentials.asInstanceOf[TokenCredentials].getToken)
+                credentials.setUserProfile(profile)
+            }
+        })
+        headerClient.setName(ClientNames.HEADER_CLIENT)
+        headerClient
+    }
+
+    lazy val serviceConfig: Config = {
+        val config = new Config(client)
+        config.getClients.setDefaultSecurityClients(client.getName)
+        config.addAuthorizer("_anonymous_", isAnonymous())
+        config.addAuthorizer("_authenticated_", isAuthenticated())
+        config
+    }
 }
 ```
