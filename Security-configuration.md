@@ -24,8 +24,21 @@ public class SecurityModule extends AbstractModule {
     }
 
     @Provides
-    protected Config provideConfig(@Named(HEADER_CLIENT) HeaderClient headerClient) {
-        final Config config = new Config(headerClient);
+    @Named(COOKIE_CLIENT)
+    protected CookieClient provideCookieClient() {
+        CookieClient cookieClient = new CookieClient("auth", (credentials, webContext) -> {
+            final CommonProfile profile = new CommonProfile();
+            profile.setId(((TokenCredentials) credentials).getToken());
+            credentials.setUserProfile(profile);
+        });
+        cookieClient.setName(COOKIE_CLIENT);
+        return cookieClient;
+    }
+
+    @Provides
+    protected Config provideConfig(@Named(HEADER_CLIENT) HeaderClient headerClient
+                                   @Named(COOKIE_CLIENT) CookieClient cookieClient) {
+        final Config config = new Config(headerClient, cookieClient);
         config.getClients().setDefaultSecurityClients(headerClient.getName());
         config.addAuthorizer("_anonymous_", isAnonymous());
         config.addAuthorizer("_authenticated_", isAuthenticated());
@@ -51,8 +64,20 @@ trait SecurityModule {
         headerClient
     }
 
+    lazy val cookieClient: CookieClient = {
+      val cookieClient = new CookieClient("auth", new Authenticator[Credentials]() {
+        override def validate(credentials: Credentials, webContext: WebContext): Unit = {
+          val profile = new CommonProfile()
+          profile.setId(credentials.asInstanceOf[TokenCredentials].getToken)
+          credentials.setUserProfile(profile)
+        }
+      })
+      cookieClient.setName(COOKIE_CLIENT)
+      cookieClient
+    }
+
     lazy val serviceConfig: Config = {
-        val config = new Config(client)
+        val config = new Config(client, cookieClient)
         config.getClients.setDefaultSecurityClients(client.getName)
         config.addAuthorizer("_anonymous_", isAnonymous())
         config.addAuthorizer("_authenticated_", isAuthenticated())
